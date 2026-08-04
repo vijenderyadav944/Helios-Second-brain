@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+/* ————————————————————————————————————————————————
+   HELIOS MEMORY — design tokens
+   The night side of Helios: twilight blue-black,
+   starlight text, one warm solar-gold accent.
+   ———————————————————————————————————————————————— */
+
+:root {
+  --void-deep: #05080e;
+  --void: #070b12;
+  --void-high: #0b1220;
+
+  --starlight: #e6edf7;
+  --dim: #9aa7bb;
+  --faint: #5c6b82;
+
+  --solar: #f2b65a;
+  --solar-hot: #ffd9a0;
+  --ember: #e8925a;
+  --cool: #6c87ad;
+
+  --line: rgba(214, 228, 248, 0.07);
+  --line-strong: rgba(214, 228, 248, 0.14);
+
+  --glass: rgba(9, 14, 23, 0.58);
+  --glass-high: rgba(13, 19, 30, 0.72);
+
+  --font-display: var(--font-marcellus), "Marcellus", Georgia, serif;
+  --font-ui: var(--font-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  /* layout — panels dock inside these margins so a short window still works */
+  --edge: 24px;
+  --chrome-top: 94px;
+  --chrome-bottom: 108px;
+  --panel-w: 340px;
+  --rail-gap: 88px;
+}
+
+/* short windows: tighten everything rather than overflow */
+@media (max-height: 620px) {
+  :root {
+    --edge: 16px;
+    --chrome-top: 62px;
+    --chrome-bottom: 74px;
+    --panel-w: 300px;
+    --rail-gap: 74px;
+  }
+}
+
+@media (max-height: 400px) {
+  :root {
+    --chrome-top: 52px;
+    --chrome-bottom: 60px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --panel-w: 280px;
+  }
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--void-deep);
+  color: var(--starlight);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  letter-spacing: 0.01em;
+  overflow: hidden;
+}
+
+::selection {
+  background: rgba(242, 182, 90, 0.28);
+  color: var(--starlight);
+}
+
+/* Scrollbars — thin, instrument-grade */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(154, 167, 187, 0.25) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(154, 167, 187, 0.22);
+  border-radius: 3px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ————— shared surfaces ————— */
+
+/*
+ * Glass deliberately sets no `position` — panels place themselves, and a
+ * `position: relative` here would quietly beat any Tailwind position utility
+ * on the same element. The film grain that keeps glass from reading as flat
+ * plastic is therefore a background layer rather than a positioned pseudo.
+ */
+.glass {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.9 0 0 0 0 0.93 0 0 0 0 1 0 0 0 0.02 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--glass);
+  backdrop-filter: blur(22px) saturate(1.15);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* A docked side panel: fills the space between top bar and ask bar. */
+.panel {
+  position: fixed;
+  top: var(--chrome-top);
+  bottom: var(--chrome-bottom);
+  width: var(--panel-w);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: rise-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.panel-right {
+  right: var(--edge);
+}
+
+.panel-left {
+  left: var(--rail-gap);
+}
+
+/* Sections that scroll inside a panel */
+.panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ————— focus — visible, calm ————— */
+
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 1px solid rgba(242, 182, 90, 0.7);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* The ask field's own frame already shows focus — a second ring is noise. */
+.ask-input:focus-visible {
+  outline: none;
+}
+
+/* ————— keyframes ————— */
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes calibrate-out {
+  0% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
